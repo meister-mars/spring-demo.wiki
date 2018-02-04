@@ -6,8 +6,9 @@
 
 # Spring配置方案
 * [隐式bean发现机制和自动装配](#1-%E8%87%AA%E5%8A%A8%E5%8C%96%E8%A3%85%E9%85%8Dbean)
-* JAVA显式配置
-* XML显式配置
+* [JAVA显式配置](#2-%E9%80%9A%E8%BF%87java%E4%BB%A3%E7%A0%81%E8%A3%85%E9%85%8Dbean)
+* [XML显式配置](#3-%E9%80%9A%E8%BF%87xml%E4%BB%A3%E7%A0%81%E8%A3%85%E9%85%8Dbean)
+* [导入和混合配置](#4-%E5%AF%BC%E5%85%A5%E5%92%8C%E6%B7%B7%E5%90%88%E9%85%8D%E7%BD%AE)
 
 ## 1 自动化装配bean
 * 组件扫描: Spring会自动发现应用上下文中创建的bean
