@@ -35,8 +35,7 @@ public class SgtPeppers implements CompactDisc {
 * Spring默认 **不启用** 组件扫描，所以需要**显式配置**以启用组件扫描功能
 
 ### 1.2 显式配置启用组件扫描
-> 如果没有其他配置，则 **@ComponentScan** 会默认扫描与配置类相同的包
-
+如果没有其他配置，则 **@ComponentScan** 会默认扫描与配置类相同的包
 ###### 1.2.1 通过Java配置
 **添加带有@Configuration注解的配置类CDPlayerConfig并使用@ComponentScan启用组件扫描**
 ```Java
@@ -45,16 +44,14 @@ public class SgtPeppers implements CompactDisc {
 public class CDPlayerConfig {
 }
 ```
-> 要指定扫描的包，可以使用默认的 **value** 属性，或使用 **basePackages** 属性<br>注意basePackages是可以复数的，而且类型为String，即不是类型安全的<br>spring也提供了 **basePackageClasses** 属性，可以用来指定包下的某个类或接口
-
+要指定扫描的包，可以使用默认的 **value** 属性，或使用 **basePackages** 属性<br>注意basePackages是可以复数的，而且类型为String，即不是类型安全的<br>spring也提供了 **basePackageClasses** 属性，可以用来指定包下的某个类或接口
 ###### 1.2.2 通过XML配置
 **在beans中添加Spring context的<context:component-scan>元素**
 ```XML
 <context:component-scan base-packge="soundsystem">
 ```
 ### 1.3 为组件扫描的bean命名
-> Spring应用上下文中所有的bean都会给定一个id。默认给定的id就是将类名第一个字母变为小写
-
+Spring应用上下文中所有的bean都会给定一个id。默认给定的id就是将类名第一个字母变为小写
 ###### 1.3.1 通过 **@Component** 注解的属性定义bean的id
 ```Java
 @Component("lonelyHeartsClub")
@@ -63,8 +60,7 @@ public class SgtPeppers implements CompactDisc {
 }
 ```
 ###### 1.3.2 通过 **@Named** 注解定义bean的id
-> **Named** 不是spring的注解，而是java依赖注入规范
-
+**Named** 不是spring的注解，而是java依赖注入规范
 ```Java
 @Named("lonelyHeartsClub")
 public class SgtPeppers implements CompactDisc {
@@ -72,8 +68,7 @@ public class SgtPeppers implements CompactDisc {
 }
 ```
 ### 1.4 自动装配bean
-> 借助Spring的 **@AutoWired** 注解可以实现让Spring自动装配bean
-
+借助Spring的 **@AutoWired** 注解可以实现让Spring自动装配bean
 **通过自动装配，将一个CompactDisc注入到CDPlayer中**
 ```Java
 @Component
@@ -105,8 +100,8 @@ public void insertDisc(CompactDisc cd){
 }
 ```
 当Spring没有匹配到bean的时候会再应用上下文创建的时候抛出异常，为了避免这种情况，你可以将@AutoWired的 **required** 属性设置为 **false**
-> 当你将其设为false时，如果你的代码中没有进行null检查时这个未装配的属性可能会抛出异常。
-> 值得注意的是，若有一个以上的类实现了接口，注入时Spring会抛出异常，关于这一点会在后续章节进行处理。
+当你将其设为false时，如果你的代码中没有进行null检查时这个未装配的属性可能会抛出异常。<br>
+值得注意的是，若有一个以上的类实现了接口，注入时Spring会抛出异常，关于这一点会在后续章节进行处理。
 
 ## 2 通过Java代码装配bean
 ### 2.1 创建配置类
@@ -222,6 +217,7 @@ value元素直接指定每个元素的值，而ref元素则是引用另外的bea
   </constructor-arg>
 </bean>
 ```
+
 ###### 3.3.2 使用Spring 3.0所引入的c-命名空间
 * 对象形式
 参数结构为 **c:参数名-ref="参数值"** 或 **c:_参数位置-ref="参数值"**
@@ -254,7 +250,6 @@ value元素直接指定每个元素的值，而ref元素则是引用另外的bea
 <bean class="soundsystem.SgtPeppers" id="compactDisc" p:title="Sgt. Pepper's Lonely Hearts Club Band" p:artist="The Beatles"/>
 <bean class="soundsystem.CDPlayer" id="cdPlayer" p:compactDisc-ref="compactDisc" />
 ```
-
 ### 3.5 关于util-命名空间
 |元素|描述|
 |<util:constant>|引用public static域，并暴露为bean|
