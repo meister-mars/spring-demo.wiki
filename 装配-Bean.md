@@ -259,3 +259,103 @@ value元素直接指定每个元素的值，而ref元素则是引用另外的bea
 &lt;util:list&gt;|创建类型为java.util.List的bean
 &lt;util:set&gt;|创建类型为java.util.Set的bean
 &lt;util:map&gt;|创建类型为java.util.Map的bean
+
+## 4 导入和混合配置
+### 4.1 在JavaConfig中引用其他配置
+###### 4.1.1 导入Java配置
+要导入Java配置，需要在JavaConfig类上使用 **@Import** 注解
+```JAVA
+// AppConfig
+@Configuration
+@Import(CDPlayerConfig.class,CDConfig.class)
+public class AppConfig {}
+// CDPlayerConfig
+@Configuration
+public class CDPlayerConfig{
+  @Bean
+  public CDPlayer cdPlayer(CompactDisc cd){
+    return new cdPlayer(cd);
+  }
+}
+// CDConfig
+@Configuration
+public class CDConfig{
+  @Bean
+  public CompactDisc blankDisc(){
+    return new BlankDisc();
+  }
+}
+```
+###### 4.1.2 导入XML配置
+要导入XML配置，需要在JavaConfig类上使用 **@ImportResource** 注解
+```JAVA
+// AppConfig
+@Configuration
+@Import(CDPlayerConfig.class)
+@ImportResource("classpath:cd-config.xml")
+public class AppConfig {}
+// CDPlayerConfig
+@Configuration
+public class CDPlayerConfig{
+  @Bean
+  public CDPlayer cdPlayer(CompactDisc cd){
+    return new cdPlayer(cd);
+  }
+}
+```
+```XML
+<bean class="soundsystem.SgtPeppers" id="compactDisc" c:_0="Sgt. Pepper's Lonely Hearts Club Band" c:_1="The Beatles">
+  <constructor-arg index="2" >
+    <list>
+      <value>Sgt. Pepper's Lonely Hearts Club Band</value>
+      <value>Getting Better</value>
+    </list>
+  </constructor-arg>
+</bean>
+```
+
+### 4.2 在XML中引用其他配置
+###### 4.2.1 导入XML配置
+```XML
+<!-- app-config.xml -->
+<beans ...>
+  <import resource="cd-config.xml">
+  <import resource="cd-player-config.xml">
+</beans>
+<!-- cd-config.xml -->
+<beans ...>
+  <bean class="soundsystem.SgtPeppers" id="compactDisc" c:_0="Sgt. Pepper's Lonely Hearts Club Band" c:_1="The Beatles">
+    <constructor-arg index="2" >
+      <list>
+        <value>Sgt. Pepper's Lonely Hearts Club Band</value>
+        <value>Getting Better</value>
+      </list>
+    </constructor-arg>
+  </bean>
+</beans>
+<!-- cd-player-config.xml -->
+<beans ...>
+  <bean class="soundsystem.CDPlayer" id="cdPlayer" c:_0-ref="compactDisc" />
+</beans>
+```
+###### 4.2.2 导入Java配置
+```XML
+<!-- app-config.xml -->
+<beans ...>
+  <bean class="soundsystem.CDCOnfig">
+  <import resource="cd-player-config.xml">
+</beans>
+<!-- cd-player-config.xml -->
+<beans ...>
+  <bean class="soundsystem.CDPlayer" id="cdPlayer" c:_0-ref="compactDisc" />
+</beans>
+```
+```JAVA
+@Configuration
+public class CDConfig{
+  @Bean
+  public CompactDisc blankDisc(){
+    return new BlankDisc();
+  }
+}
+```
