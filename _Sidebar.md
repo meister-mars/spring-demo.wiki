@@ -1,6 +1,2 @@
 # [首页](https://github.com/meister-mars/spring-demo/wiki)
-# [装配 Bean](https://github.com/meister-mars/spring-demo/wiki/装配-Bean)
-1. [内容](https://github.com/meister-mars/spring-demo/wiki/装配-Bean#%E5%86%85%E5%AE%B9)
-1. [Spring配置方案](https://github.com/meister-mars/spring-demo/wiki/装配-Bean#spring%E9%85%8D%E7%BD%AE%E6%96%B9%E6%A1%88)
-    1. [自动化装配bean](https://github.com/meister-mars/spring-demo/wiki/装配-Bean#1-%E8%87%AA%E5%8A%A8%E5%8C%96%E8%A3%85%E9%85%8Dbean)
-        1. [创建可被发现的bean](https://github.com/meister-mars/spring-demo/wiki/装配-Bean#11-%E5%88%9B%E5%BB%BA%E5%8F%AF%E8%A2%AB%E5%8F%91%E7%8E%B0%E7%9A%84bean)
+# [装配 Bean](https://github.com/meister-mars/spring-demo/wiki/装配Bean)
