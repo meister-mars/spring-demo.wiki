@@ -252,6 +252,7 @@ value元素直接指定每个元素的值，而ref元素则是引用另外的bea
 ```
 ### 3.5 关于util-命名空间
 元素|描述
+----|----
 &lt;util:constant&gt;|引用public static域，并暴露为bean
 &lt;util:property-path&gt;|引用一个bean的属性（或内嵌属性），并暴露为bean
 &lt;util:properties&gt;|创建类型为java.util.Properties的bean
