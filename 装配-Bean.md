@@ -71,3 +71,36 @@ public class SgtPeppers implements CompactDisc {
   ...
 }
 ```
+### 1.4 自动装配bean
+> 借助Spring的 **@AutoWired** 注解可以实现让Spring自动装配bean
+
+**通过自动装配，将一个CompactDisc注入到CDPlayer中**
+```Java
+@Component
+public class CDPlayer implements MediaPlayer {
+  private CompactDisc cd;
+
+  @AutoWired
+  public CDPlayer(CompactDisc cd){
+    this.cd = cd;
+  }
+
+  public void play() {
+    cd.play();
+  }
+}
+```
+除了构造函数可以自动装配，setter方法也可以装配
+```Java
+@AutoWired
+public void setCompactDisc(CompactDisc cd){
+  this.cd = cd;
+}
+```
+甚至可以在任意方法上注解以达到装配的作用
+```Java
+@AutoWired
+public void insertDisc(CompactDisc cd){
+  this.cd = cd;
+}
+```
