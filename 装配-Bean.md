@@ -9,7 +9,7 @@
 * JAVA显式配置
 * XML显式配置
 
-## 1. 自动化装配bean
+## 1 自动化装配bean
 * 组件扫描: Spring会自动发现应用上下文中创建的bean
 * 自动装配: Spring自动满足bean之间依赖
 
@@ -108,8 +108,8 @@ public void insertDisc(CompactDisc cd){
 > 当你将其设为false时，如果你的代码中没有进行null检查时这个未装配的属性可能会抛出异常。
 > 值得注意的是，若有一个以上的类实现了接口，注入时Spring会抛出异常，关于这一点会在后续章节进行处理。
 
-## 2. 通过Java代码装配bean
-### 2.1. 创建配置类
+## 2 通过Java代码装配bean
+### 2.1 创建配置类
 要通过Java代码装配bean，首先需要创建一个JavaConfig类，其关键在于需要为该类添加 **@Configuration** 注解。
 ```Java
 @Configuration
@@ -117,7 +117,7 @@ public class CDPlayerConfig {
 }
 ```
 现在我们 **未启用** 组件扫描，因此这时运行测试用例，会失败并抛出 **BeanCreationException** 错误。
-### 2.2. 声名bean
+### 2.2 声名bean
 这时要想通过测试，我们需要在配置类里声名bean。
 例如在配置类中加入以下代码：
 ```Java
@@ -134,7 +134,7 @@ public CompactDisc sgtPeppers() {
   return new SgtPeppers();
 }
 ```
-### 2.3. 借助JavaConfig实现注入
+### 2.3 借助JavaConfig实现注入
 * 通过引用创建bean的方法
 ```Java
 @Bean
@@ -160,3 +160,106 @@ public CDPlayer cdPlayer(CompactDisc cd) {
   return new cdPlayer(cd);
 }
 ```
+
+## 3 通过XML代码装配bean
+### 3.1 创建XML配置规范
+**最为简单的Spring XML配置如下所示**
+```XML
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context-4.0.xsd">
+        <!-- configuration details go here -->
+</beans>
+```
+### 3.2 声名bean
+在xml中声名bean，需要在&lt;beans&gt;元素下插入&lt;bean&gt;元素
+```XML
+<bean class="soundsystem.SgtPeppers" />
+```
+因为没有明确给定ID，所以这个bean将会根据全限定雷蒙进行命名，即soundsystem.SgtPeppers#0<br>
+可以为这个bean设置 **id属性** 以自定义命名
+```XML
+<bean class="soundsystem.SgtPeppers" id="compactDisc" />
+```
+### 3.3 借助构造器注入初始化bean
+###### 3.3.1 使用&lt;constructor-arg&gt;元素
+* 对象形式
+```XML
+<bean class="soundsystem.SgtPeppers" id="compactDisc" />
+<bean class="soundsystem.CDPlayer" id="cdPlayer">
+  <constructor-arg ref="compactDisc" />
+</bean>
+```
+* 字面量形式
+```XML
+<bean class="soundsystem.SgtPeppers" id="compactDisc">
+  <constructor-arg value="Sgt. Pepper's Lonely Hearts Club Band" name="title" />
+  <constructor-arg value="The Beatles" index="1" />
+</bean>
+```
+* 集合形式
+list表示这是一个java.util.List实例而set则是java.util.Set<br>
+value元素直接指定每个元素的值，而ref元素则是引用另外的bean
+```XML
+<bean class="soundsystem.SgtPeppers" id="compactDisc">
+  <constructor-arg index="0" >
+    <list>
+      <value>Sgt. Pepper's Lonely Hearts Club Band</value>
+      <value>Getting Better</value>
+    </list>
+  </constructor-arg>
+</bean>
+<bean class="soundsystem.CDPlayer" id="cdPlayer">
+  <constructor-arg name="cd">
+    <set>
+      <ref bean="compactDisc">
+    </set>
+  </constructor-arg>
+</bean>
+```
+###### 3.3.2 使用Spring 3.0所引入的c-命名空间
+* 对象形式
+参数结构为 **c:参数名-ref="参数值"** 或 **c:_参数位置-ref="参数值"**
+```XML
+<bean class="soundsystem.SgtPeppers" id="compactDisc" />
+<bean class="soundsystem.CDPlayer" id="cdPlayer" c:cd-ref="compactDisc" />
+```
+* 字面量形式
+参数结构为 **c:参数名="参数值"** 或 **c:_参数位置="参数值"**
+```XML
+<bean class="soundsystem.SgtPeppers" id="compactDisc" />
+<bean class="soundsystem.CDPlayer" id="cdPlayer" c:title="Sgt. Pepper's Lonely Hearts Club Band" c:_1="The Beatles">
+</bean>
+```
+
+### 3.4 借助属性注入初始化bean
+借助属性还是借助构造器注入只是有他们是弱依赖还是强依赖决定
+###### 3.4.1 使用&lt;property&gt;元素
+```XML
+<bean class="soundsystem.SgtPeppers" id="compactDisc">
+  <property value="Sgt. Pepper's Lonely Hearts Club Band" name="title" />
+  <property value="The Beatles" name="artist" />
+</bean>
+<bean class="soundsystem.CDPlayer" id="cdPlayer">
+  <property name="compactDisc" ref="compactDisc" />
+</bean>
+```
+###### 3.4.2 使用Spring 3.0所引入的p-命名空间
+```XML
+<bean class="soundsystem.SgtPeppers" id="compactDisc" p:title="Sgt. Pepper's Lonely Hearts Club Band" p:artist="The Beatles"/>
+<bean class="soundsystem.CDPlayer" id="cdPlayer" p:compactDisc-ref="compactDisc" />
+```
+
+### 3.5 关于util-命名空间
+|元素|描述|
+|<util:constant>|引用public static域，并暴露为bean|
+|<util:property-path>|引用一个bean的属性（或内嵌属性），并暴露为bean|
+|<util:properties>|创建类型为java.util.Properties的bean|
+|<util:list>|创建类型为java.util.List的bean|
+|<util:set>|创建类型为java.util.Set的bean|
+|<util:map>|创建类型为java.util.Map的bean|
