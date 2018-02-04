@@ -106,3 +106,57 @@ public void insertDisc(CompactDisc cd){
 ```
 当Spring没有匹配到bean的时候会再应用上下文创建的时候抛出异常，为了避免这种情况，你可以将@AutoWired的 **required** 属性设置为 **false**
 > 当你将其设为false时，如果你的代码中没有进行null检查时这个未装配的属性可能会抛出异常。
+> 值得注意的是，若有一个以上的类实现了接口，注入时Spring会抛出异常，关于这一点会在后续章节进行处理。
+
+## 2. 通过Java代码装配bean
+### 2.1. 创建配置类
+要通过Java代码装配bean，首先需要创建一个JavaConfig类，其关键在于需要为该类添加 **@Configuration** 注解。
+```Java
+@Configuration
+public class CDPlayerConfig {
+}
+```
+现在我们 **未启用** 组件扫描，因此这时运行测试用例，会失败并抛出 **BeanCreationException** 错误。
+### 2.2. 声名bean
+这时要想通过测试，我们需要在配置类里声名bean。
+例如在配置类中加入以下代码：
+```Java
+@Bean
+public CompactDisc sgtPeppers() {
+  return new SgtPeppers();
+}
+```
+**@Bean** 注解会告诉Spring这个方法返回的对象需要注册为Spring应用上下文中的bean。<br>
+bean的id默认与@Bean注解的方法名一致，若要指定id，可以使用 **name** 属性
+```Java
+@Bean(name="lonelyHeartsClubBand")
+public CompactDisc sgtPeppers() {
+  return new SgtPeppers();
+}
+```
+### 2.3. 借助JavaConfig实现注入
+* 通过引用创建bean的方法
+```Java
+@Bean
+public CDPlayer cdPlayer() {
+  return new cdPlayer(sgtPeppers());
+}
+```
+但是像如下两个cdPlayer则会拿到 **相同的SgtPeppers实例** 。
+```Java
+@Bean
+public CDPlayer cdPlayer() {
+  return new cdPlayer(sgtPeppers());
+}
+@Bean
+public CDPlayer anotherCdPlayer() {
+  return new cdPlayer(sgtPeppers());
+}
+```
+* 通过传入参数方式（更好理解）
+```Java
+@Bean
+public CDPlayer cdPlayer(CompactDisc cd) {
+  return new cdPlayer(cd);
+}
+```
