@@ -35,19 +35,39 @@ public class SgtPeppers implements CompactDisc {
 * Spring默认 **不启用** 组件扫描，所以需要**显式配置**以启用组件扫描功能
 
 ### 1.2 显式配置启用组件扫描
-* 如果没有其他配置，则 **@ComponentScan** 会默认扫描与配置类相同的包
+> 如果没有其他配置，则 **@ComponentScan** 会默认扫描与配置类相同的包
 
 ###### 1.2.1 通过Java配置
 **添加带有@Configuration注解的配置类CDPlayerConfig并使用@ComponentScan启用组件扫描**
 ```Java
 @Configuration
-@ComponentScan(basePackage="soundsystem")
+@ComponentScan()
 public class CDPlayerConfig {
 }
 ```
+> 要指定扫描的包，可以使用默认的 **value** 属性，或使用 **basePackages** 属性<br>注意basePackages是可以复数的，而且类型为String，即不是类型安全的<br>spring也提供了 **basePackageClasses** 属性，可以用来指定包下的某个类或接口
 
 ###### 1.2.2 通过XML配置
 **在beans中添加Spring context的<context:component-scan>元素**
 ```XML
 <context:component-scan base-packge="soundsystem">
+```
+### 1.3 为组件扫描的bean命名
+> Spring应用上下文中所有的bean都会给定一个id。默认给定的id就是将类名第一个字母变为小写
+
+###### 1.3.1 通过 **@Component** 注解的属性定义bean的id
+```Java
+@Component("lonelyHeartsClub")
+public class SgtPeppers implements CompactDisc {
+  ...
+}
+```
+###### 1.3.2 通过 **@Named** 注解定义bean的id
+> **Named** 不是spring的注解，而是java依赖注入规范
+
+```Java
+@Named("lonelyHeartsClub")
+public class SgtPeppers implements CompactDisc {
+  ...
+}
 ```
