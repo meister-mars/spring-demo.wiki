@@ -251,10 +251,10 @@ value元素直接指定每个元素的值，而ref元素则是引用另外的bea
 <bean class="soundsystem.CDPlayer" id="cdPlayer" p:compactDisc-ref="compactDisc" />
 ```
 ### 3.5 关于util-命名空间
-|元素|描述|
-|<util:constant>|引用public static域，并暴露为bean|
-|<util:property-path>|引用一个bean的属性（或内嵌属性），并暴露为bean|
-|<util:properties>|创建类型为java.util.Properties的bean|
-|<util:list>|创建类型为java.util.List的bean|
-|<util:set>|创建类型为java.util.Set的bean|
-|<util:map>|创建类型为java.util.Map的bean|
+元素|描述
+&lt;util:constant&gt;|引用public static域，并暴露为bean
+&lt;util:property-path&gt;|引用一个bean的属性（或内嵌属性），并暴露为bean
+&lt;util:properties&gt;|创建类型为java.util.Properties的bean
+&lt;util:list&gt;|创建类型为java.util.List的bean
+&lt;util:set&gt;|创建类型为java.util.Set的bean
+&lt;util:map&gt;|创建类型为java.util.Map的bean
