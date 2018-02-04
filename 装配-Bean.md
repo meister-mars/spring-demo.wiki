@@ -104,3 +104,5 @@ public void insertDisc(CompactDisc cd){
   this.cd = cd;
 }
 ```
+当Spring没有匹配到bean的时候会再应用上下文创建的时候抛出异常，为了避免这种情况，你可以将@AutoWired的 **required** 属性设置为 **false**
+> 当你将其设为false时，如果你的代码中没有进行null检查时这个未装配的属性可能会抛出异常。
