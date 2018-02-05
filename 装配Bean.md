@@ -1,14 +1,22 @@
 # 内容
-* [隐式bean发现机制和自动装配](#1-%E8%87%AA%E5%8A%A8%E5%8C%96%E8%A3%85%E9%85%8Dbean)
-* [JAVA显式配置](#2-%E9%80%9A%E8%BF%87java%E4%BB%A3%E7%A0%81%E8%A3%85%E9%85%8Dbean)
-* [XML显式配置](#3-%E9%80%9A%E8%BF%87xml%E4%BB%A3%E7%A0%81%E8%A3%85%E9%85%8Dbean)
-* [导入和混合配置](#4-%E5%AF%BC%E5%85%A5%E5%92%8C%E6%B7%B7%E5%90%88%E9%85%8D%E7%BD%AE)
+1. [自动化装配bean](#user-content-自动化装配bean)
+    1. [创建可被发现的bean](#user-content-创建可被发现的bean)
+    1. [显式配置启用组件扫描](#user-content-显式配置启用组件扫描)
+        1. [通过Java配置](#user-content-通过Java配置)
+        1. [通过XML配置](#user-content-通过XML配置)
+    1. [为组件扫描的bean命名](#user-content-为组件扫描的bean命名)
+        1. [通过@Component注解的属性定义bean的id](#user-content-通过@Component注解的属性定义bean的id)
+        1. [通过@Named注解定义bean的id](#user-content-通过@Named注解定义bean的id)
+    1. [自动装配bean](#user-content-自动装配bean)
+1. [通过Java代码装配bean](#通过Java代码装配bean)
+1. [通过XML代码装配bean](#通过XML代码装配bean)
+1. [导入和混合配置](#导入和混合配置)
 
-## 1 自动化装配bean
+## 自动化装配bean
 * 组件扫描: Spring会自动发现应用上下文中创建的bean
 * 自动装配: Spring自动满足bean之间依赖
 
-### 1.1 创建可被发现的bean
+### 创建可被发现的bean
 **利用CompactDisc接口再Java中定义CD概念**
 ```Java
 public interface CompactDisc {
@@ -29,9 +37,9 @@ public class SgtPeppers implements CompactDisc {
 * 注解了 **@Component** 的类会由spring来处理，不需要进行显式配置
 * Spring默认 **不启用** 组件扫描，所以需要**显式配置**以启用组件扫描功能
 
-### 1.2 显式配置启用组件扫描
+### 显式配置启用组件扫描
 如果没有其他配置，则 **@ComponentScan** 会默认扫描与配置类相同的包
-###### 1.2.1 通过Java配置
+###### 通过Java配置
 **添加带有@Configuration注解的配置类CDPlayerConfig并使用@ComponentScan启用组件扫描**
 ```Java
 @Configuration
@@ -40,21 +48,21 @@ public class CDPlayerConfig {
 }
 ```
 要指定扫描的包，可以使用默认的 **value** 属性，或使用 **basePackages** 属性<br>注意basePackages是可以复数的，而且类型为String，即不是类型安全的<br>spring也提供了 **basePackageClasses** 属性，可以用来指定包下的某个类或接口
-###### 1.2.2 通过XML配置
+###### 通过XML配置
 **在beans中添加Spring context的<context:component-scan>元素**
 ```XML
 <context:component-scan base-packge="soundsystem">
 ```
-### 1.3 为组件扫描的bean命名
+### 为组件扫描的bean命名
 Spring应用上下文中所有的bean都会给定一个id。默认给定的id就是将类名第一个字母变为小写
-###### 1.3.1 通过 **@Component** 注解的属性定义bean的id
+###### 通过@Component注解的属性定义bean的id
 ```Java
 @Component("lonelyHeartsClub")
 public class SgtPeppers implements CompactDisc {
   ...
 }
 ```
-###### 1.3.2 通过 **@Named** 注解定义bean的id
+###### 通过@Named注解定义bean的id
 **Named** 不是spring的注解，而是java依赖注入规范
 ```Java
 @Named("lonelyHeartsClub")
@@ -62,7 +70,7 @@ public class SgtPeppers implements CompactDisc {
   ...
 }
 ```
-### 1.4 自动装配bean
+### 自动装配bean
 借助Spring的 **@AutoWired** 注解可以实现让Spring自动装配bean
 **通过自动装配，将一个CompactDisc注入到CDPlayer中**
 ```Java
@@ -98,7 +106,7 @@ public void insertDisc(CompactDisc cd){
 当你将其设为false时，如果你的代码中没有进行null检查时这个未装配的属性可能会抛出异常。<br>
 值得注意的是，若有一个以上的类实现了接口，注入时Spring会抛出异常，关于这一点会在后续章节进行处理。
 
-## 2 通过Java代码装配bean
+## 通过Java代码装配bean
 ### 2.1 创建配置类
 要通过Java代码装配bean，首先需要创建一个JavaConfig类，其关键在于需要为该类添加 **@Configuration** 注解。
 ```Java
@@ -151,7 +159,7 @@ public CDPlayer cdPlayer(CompactDisc cd) {
 }
 ```
 
-## 3 通过XML代码装配bean
+## 通过XML代码装配bean
 ### 3.1 创建XML配置规范
 **最为简单的Spring XML配置如下所示**
 ```XML
@@ -255,7 +263,7 @@ value元素直接指定每个元素的值，而ref元素则是引用另外的bea
 &lt;util:set&gt;|创建类型为java.util.Set的bean
 &lt;util:map&gt;|创建类型为java.util.Map的bean
 
-## 4 导入和混合配置
+## 导入和混合配置
 ### 4.1 在JavaConfig中引用其他配置
 ###### 4.1.1 导入Java配置
 要导入Java配置，需要在JavaConfig类上使用 **@Import** 注解
