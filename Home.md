@@ -1,1 +1,1 @@
-# [装配Bean](https://github.com/meister-mars/spring-demo/wiki/装配Bean)
+1. [装配Bean](https://github.com/meister-mars/spring-demo/wiki/装配Bean)
