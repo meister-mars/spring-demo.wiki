@@ -8,15 +8,33 @@
         1. [通过@Component注解的属性定义bean的id](#user-content-通过@Component注解的属性定义bean的id)
         1. [通过@Named注解定义bean的id](#user-content-通过@Named注解定义bean的id)
     1. [自动装配bean](#user-content-自动装配bean)
-1. [通过Java代码装配bean](#通过Java代码装配bean)
-1. [通过XML代码装配bean](#通过XML代码装配bean)
-1. [导入和混合配置](#导入和混合配置)
+1. [通过Java代码装配bean](#user-content-通过Java代码装配bean)
+    1. [创建配置类](#user-content-创建配置类)
+    1. [声名bean](#user-content-声名bean)
+    1. [借助JavaConfig实现注入](#user-content-借助JavaConfig实现注入)
+1. [通过XML代码装配bean](#user-content-通过XML代码装配bean)
+    1. [创建XML配置规范](#user-content-创建XML配置规范)
+    1. [声名bean](#user-content-声名bean)
+    1. [借助构造器注入初始化bean](#user-content-借助构造器注入初始化bean)
+        1. [使用&lt;constructor-arg&gt;元素](#user-content-使用&lt;constructor-arg&gt;元素)
+        1. [使用Spring3.0所引入的c-命名空间](#user-content-使用Spring30所引入的c-命名空间)
+    1. [借助属性注入初始化bean](#user-content-借助属性注入初始化bean)
+        1. [使用&lt;property&gt;元素](#user-content-使用&lt;property&gt;元素)
+        1. [使用Spring 3.0所引入的p-命名空间](#user-content-使用Sprin30所引入的p-命名空间)
+    1. [关于util命名空间](#user-content-关于util命名空间)
+1. [导入和混合配置](#user-content-导入和混合配置)
+    1. [在JavaConfig中引用其他配置](#user-content-在JavaConfig中引用其他配置)
+        1. [导入Java配置](#user-content-导入Java配置)
+        1. [导入XML配置](#user-content-导入XML配置)
+    1. [在XML中引用其他配置](#user-content-在XML中引用其他配置)
+        1. [导入XML配置](#user-content-导入XML配置)
+        1. [导入Java配置](#user-content-导入Java配置)
 
-## 自动化装配bean
+# 自动化装配bean
 * 组件扫描: Spring会自动发现应用上下文中创建的bean
 * 自动装配: Spring自动满足bean之间依赖
 
-### 创建可被发现的bean
+## 创建可被发现的bean
 **利用CompactDisc接口再Java中定义CD概念**
 ```Java
 public interface CompactDisc {
@@ -36,10 +54,9 @@ public class SgtPeppers implements CompactDisc {
 ```
 * 注解了 **@Component** 的类会由spring来处理，不需要进行显式配置
 * Spring默认 **不启用** 组件扫描，所以需要**显式配置**以启用组件扫描功能
-
-### 显式配置启用组件扫描
+## 显式配置启用组件扫描
 如果没有其他配置，则 **@ComponentScan** 会默认扫描与配置类相同的包
-###### 通过Java配置
+### 通过Java配置
 **添加带有@Configuration注解的配置类CDPlayerConfig并使用@ComponentScan启用组件扫描**
 ```Java
 @Configuration
@@ -48,21 +65,21 @@ public class CDPlayerConfig {
 }
 ```
 要指定扫描的包，可以使用默认的 **value** 属性，或使用 **basePackages** 属性<br>注意basePackages是可以复数的，而且类型为String，即不是类型安全的<br>spring也提供了 **basePackageClasses** 属性，可以用来指定包下的某个类或接口
-###### 通过XML配置
+### 通过XML配置
 **在beans中添加Spring context的<context:component-scan>元素**
 ```XML
 <context:component-scan base-packge="soundsystem">
 ```
-### 为组件扫描的bean命名
+## 为组件扫描的bean命名
 Spring应用上下文中所有的bean都会给定一个id。默认给定的id就是将类名第一个字母变为小写
-###### 通过@Component注解的属性定义bean的id
+### 通过@Component注解的属性定义bean的id
 ```Java
 @Component("lonelyHeartsClub")
 public class SgtPeppers implements CompactDisc {
   ...
 }
 ```
-###### 通过@Named注解定义bean的id
+### 通过@Named注解定义bean的id
 **Named** 不是spring的注解，而是java依赖注入规范
 ```Java
 @Named("lonelyHeartsClub")
@@ -70,7 +87,7 @@ public class SgtPeppers implements CompactDisc {
   ...
 }
 ```
-### 自动装配bean
+## 自动装配bean
 借助Spring的 **@AutoWired** 注解可以实现让Spring自动装配bean
 **通过自动装配，将一个CompactDisc注入到CDPlayer中**
 ```Java
@@ -106,8 +123,8 @@ public void insertDisc(CompactDisc cd){
 当你将其设为false时，如果你的代码中没有进行null检查时这个未装配的属性可能会抛出异常。<br>
 值得注意的是，若有一个以上的类实现了接口，注入时Spring会抛出异常，关于这一点会在后续章节进行处理。
 
-## 通过Java代码装配bean
-### 2.1 创建配置类
+# 通过Java代码装配bean
+## 创建配置类
 要通过Java代码装配bean，首先需要创建一个JavaConfig类，其关键在于需要为该类添加 **@Configuration** 注解。
 ```Java
 @Configuration
@@ -115,7 +132,7 @@ public class CDPlayerConfig {
 }
 ```
 现在我们 **未启用** 组件扫描，因此这时运行测试用例，会失败并抛出 **BeanCreationException** 错误。
-### 2.2 声名bean
+## 声名bean
 这时要想通过测试，我们需要在配置类里声名bean。
 例如在配置类中加入以下代码：
 ```Java
@@ -132,7 +149,7 @@ public CompactDisc sgtPeppers() {
   return new SgtPeppers();
 }
 ```
-### 2.3 借助JavaConfig实现注入
+## 借助JavaConfig实现注入
 * 通过引用创建bean的方法
 ```Java
 @Bean
@@ -159,8 +176,8 @@ public CDPlayer cdPlayer(CompactDisc cd) {
 }
 ```
 
-## 通过XML代码装配bean
-### 3.1 创建XML配置规范
+# 通过XML代码装配bean
+## 创建XML配置规范
 **最为简单的Spring XML配置如下所示**
 ```XML
 <?xml version="1.0" encoding="UTF-8"?>
@@ -174,7 +191,7 @@ public CDPlayer cdPlayer(CompactDisc cd) {
         <!-- configuration details go here -->
 </beans>
 ```
-### 3.2 声名bean
+## 声名bean
 在xml中声名bean，需要在&lt;beans&gt;元素下插入&lt;bean&gt;元素
 ```XML
 <bean class="soundsystem.SgtPeppers" />
@@ -184,8 +201,8 @@ public CDPlayer cdPlayer(CompactDisc cd) {
 ```XML
 <bean class="soundsystem.SgtPeppers" id="compactDisc" />
 ```
-### 3.3 借助构造器注入初始化bean
-###### 3.3.1 使用&lt;constructor-arg&gt;元素
+## 借助构造器注入初始化bean
+### 使用&lt;constructor-arg&gt;元素
 * 对象形式
 ```XML
 <bean class="soundsystem.SgtPeppers" id="compactDisc" />
@@ -220,8 +237,7 @@ value元素直接指定每个元素的值，而ref元素则是引用另外的bea
   </constructor-arg>
 </bean>
 ```
-
-###### 3.3.2 使用Spring 3.0所引入的c-命名空间
+### 使用Spring3.0所引入的c-命名空间
 * 对象形式
 参数结构为 **c:参数名-ref="参数值"** 或 **c:_参数位置-ref="参数值"**
 ```XML
@@ -235,10 +251,9 @@ value元素直接指定每个元素的值，而ref元素则是引用另外的bea
 <bean class="soundsystem.CDPlayer" id="cdPlayer" c:title="Sgt. Pepper's Lonely Hearts Club Band" c:_1="The Beatles">
 </bean>
 ```
-
-### 3.4 借助属性注入初始化bean
+## 借助属性注入初始化bean
 借助属性还是借助构造器注入只是有他们是弱依赖还是强依赖决定
-###### 3.4.1 使用&lt;property&gt;元素
+### 使用&lt;property&gt;元素
 ```XML
 <bean class="soundsystem.SgtPeppers" id="compactDisc">
   <property value="Sgt. Pepper's Lonely Hearts Club Band" name="title" />
@@ -248,12 +263,12 @@ value元素直接指定每个元素的值，而ref元素则是引用另外的bea
   <property name="compactDisc" ref="compactDisc" />
 </bean>
 ```
-###### 3.4.2 使用Spring 3.0所引入的p-命名空间
+### 使用Spring3.0所引入的p-命名空间
 ```XML
 <bean class="soundsystem.SgtPeppers" id="compactDisc" p:title="Sgt. Pepper's Lonely Hearts Club Band" p:artist="The Beatles"/>
 <bean class="soundsystem.CDPlayer" id="cdPlayer" p:compactDisc-ref="compactDisc" />
 ```
-### 3.5 关于util-命名空间
+## 关于util命名空间
 元素|描述
 ----|----
 &lt;util:constant&gt;|引用public static域，并暴露为bean
@@ -263,9 +278,9 @@ value元素直接指定每个元素的值，而ref元素则是引用另外的bea
 &lt;util:set&gt;|创建类型为java.util.Set的bean
 &lt;util:map&gt;|创建类型为java.util.Map的bean
 
-## 导入和混合配置
-### 4.1 在JavaConfig中引用其他配置
-###### 4.1.1 导入Java配置
+# 导入和混合配置
+## 在JavaConfig中引用其他配置
+### 导入Java配置
 要导入Java配置，需要在JavaConfig类上使用 **@Import** 注解
 ```JAVA
 // AppConfig
@@ -289,7 +304,7 @@ public class CDConfig{
   }
 }
 ```
-###### 4.1.2 导入XML配置
+### 导入XML配置
 要导入XML配置，需要在JavaConfig类上使用 **@ImportResource** 注解
 ```JAVA
 // AppConfig
@@ -317,8 +332,8 @@ public class CDPlayerConfig{
 </bean>
 ```
 
-### 4.2 在XML中引用其他配置
-###### 4.2.1 导入XML配置
+## 在XML中引用其他配置
+### 导入XML配置
 ```XML
 <!-- app-config.xml -->
 <beans ...>
@@ -341,7 +356,7 @@ public class CDPlayerConfig{
   <bean class="soundsystem.CDPlayer" id="cdPlayer" c:_0-ref="compactDisc" />
 </beans>
 ```
-###### 4.2.2 导入Java配置
+### 导入Java配置
 ```XML
 <!-- app-config.xml -->
 <beans ...>
